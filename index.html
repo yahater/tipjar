@@ -1,0 +1,265 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap');
+
+  .tip-root {
+    font-family: 'DM Sans', var(--font-sans), sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 420px;
+    padding: 2rem 1rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tip-card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: 24px;
+    padding: 2.5rem 2rem 2rem;
+    width: 100%;
+    max-width: 360px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .tip-label {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+
+  .tip-question {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    text-align: center;
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  .tip-amount {
+    font-size: 15px;
+    color: var(--color-text-secondary);
+  }
+
+  .tip-buttons {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .tip-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 14px 8px;
+    border-radius: 16px;
+    border: 1.5px solid var(--color-border-secondary);
+    background: var(--color-background-secondary);
+    cursor: pointer;
+    transition: transform 0.12s, border-color 0.12s, background 0.12s;
+    font-family: inherit;
+    user-select: none;
+  }
+
+  .tip-btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-border-primary);
+    background: var(--color-background-primary);
+  }
+
+  .tip-btn:active {
+    transform: scale(0.97);
+  }
+
+  .tip-btn .pct {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  .tip-btn .tag {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    font-weight: 500;
+  }
+
+  .tip-btn.btn-nice {
+    border-color: #a78bfa;
+    background: #f5f3ff;
+  }
+  .tip-btn.btn-nice:hover {
+    background: #ede9fe;
+    border-color: #7c3aed;
+  }
+  .tip-btn.btn-nice .pct { color: #5b21b6; }
+  .tip-btn.btn-nice .tag { color: #7c3aed; }
+
+  @media (prefers-color-scheme: dark) {
+    .tip-btn.btn-nice {
+      background: #2e1065;
+      border-color: #7c3aed;
+    }
+    .tip-btn.btn-nice:hover { background: #3b0764; }
+    .tip-btn.btn-nice .pct { color: #c4b5fd; }
+    .tip-btn.btn-nice .tag { color: #a78bfa; }
+  }
+
+  .reaction-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .thumb-emoji {
+    font-size: 48px;
+    position: absolute;
+    opacity: 0;
+    transform: scale(0.2);
+    animation: none;
+  }
+
+  .thumb-emoji.active {
+    animation: thumbAnim 1.8s ease-out forwards;
+  }
+
+  @keyframes thumbAnim {
+    0%   { opacity: 0; transform: scale(0.2); }
+    15%  { opacity: 1; transform: scale(1.1); }
+    40%  { opacity: 1; transform: scale(2.2); }
+    100% { opacity: 0; transform: scale(3.5); }
+  }
+
+  .confetti-canvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  .tip-skip {
+    font-size: 13px;
+    color: var(--color-text-tertiary);
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: none;
+    background: none;
+    font-family: inherit;
+  }
+  .tip-skip:hover { color: var(--color-text-secondary); }
+</style>
+
+<div class="tip-root" id="tipRoot">
+  <canvas class="confetti-canvas" id="confettiCanvas"></canvas>
+  <div class="tip-card">
+    <span class="tip-label">Almost done</span>
+    <p class="tip-question">Leave a tip?</p>
+    <p class="tip-amount" id="tipAmount" style="min-height:20px;"></p>
+    <div class="tip-buttons">
+      <button class="tip-btn" id="btn1" onclick="handleTip('down', '1€', this)">
+        <span class="pct">1€</span>
+        <span class="tag">generous</span>
+      </button>
+      <button class="tip-btn" id="btn20" onclick="handleTip('up', '20%', this)">
+        <span class="pct">20%</span>
+        <span class="tag">not bad</span>
+      </button>
+      <button class="tip-btn btn-nice" id="btn69" onclick="handleTip('confetti', '69%', this)">
+        <span class="pct">69%</span>
+        <span class="tag">nice!</span>
+      </button>
+    </div>
+    <button class="tip-skip" onclick="handleTip(null, null, null)">No thanks</button>
+  </div>
+  <div class="reaction-overlay">
+    <span class="thumb-emoji" id="thumbEmoji">👍</span>
+  </div>
+</div>
+
+<script>
+const order = { total: (Math.random() * 40 + 12).toFixed(2) };
+document.getElementById('tipAmount').textContent = `Order total: €${order.total}`;
+
+function handleTip(type, label, btn) {
+  if (!type) return;
+  const allBtns = document.querySelectorAll('.tip-btn');
+  allBtns.forEach(b => b.style.pointerEvents = 'none');
+
+  if (type === 'confetti') {
+    launchConfetti();
+    setTimeout(() => allBtns.forEach(b => b.style.pointerEvents = ''), 3200);
+  } else {
+    const el = document.getElementById('thumbEmoji');
+    el.textContent = type === 'up' ? '👍' : '👎';
+    el.classList.remove('active');
+    void el.offsetWidth;
+    el.classList.add('active');
+    setTimeout(() => {
+      el.classList.remove('active');
+      allBtns.forEach(b => b.style.pointerEvents = '');
+    }, 1900);
+  }
+}
+
+function launchConfetti() {
+  const canvas = document.getElementById('confettiCanvas');
+  const root = document.getElementById('tipRoot');
+  canvas.width = root.offsetWidth;
+  canvas.height = root.offsetHeight;
+  const ctx = canvas.getContext('2d');
+  const colors = ['#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#ef4444','#06b6d4','#f97316'];
+  const pieces = Array.from({length: 120}, () => ({
+    x: Math.random() * canvas.width,
+    y: -10 - Math.random() * 80,
+    w: 7 + Math.random() * 7,
+    h: 4 + Math.random() * 4,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    vx: (Math.random() - 0.5) * 5,
+    vy: 2.5 + Math.random() * 4,
+    rot: Math.random() * Math.PI * 2,
+    vr: (Math.random() - 0.5) * 0.25,
+    alpha: 1
+  }));
+
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.08;
+      p.rot += p.vr;
+      if (frame > 80) p.alpha -= 0.012;
+      if (p.alpha < 0) p.alpha = 0;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.alpha);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      ctx.restore();
+    });
+    frame++;
+    if (frame < 160) requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  draw();
+}
+</script>
